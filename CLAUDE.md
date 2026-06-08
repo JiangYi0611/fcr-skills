@@ -50,8 +50,7 @@ Phase 2: LLM 按模板输出审查意见书.md → md2word.py → .docx
 
 | Skill | 路径 | 主体 | 触发 |
 |-------|------|------|------|
-| `fcr-review` | `fcr-skills/skills-repo/fcr-review/SKILL.md` | LLM | 用户要求快速审查（单次调用，无确认）— 回退用 |
-| `fcr-review-v2` | `fcr-skills/skills-repo/fcr-review-v2/SKILL.md` | LLM + 人类 | 用户要求审查文件（推荐，两阶段确认） |
+| `fcr-review` | `fcr-skills/skills-repo/fcr-review/SKILL.md` | LLM + 人类 | 用户要求审查文件 |
 | `fcr-learn` | `fcr-skills/skills-repo/fcr-learn/SKILL.md` | LLM+人类 | 发现新型违规表述时触发 |
 | `export-word` | `fcr-skills/skills-repo/export-word/SKILL.md` | Python | 用户要求导出 Word |
 
