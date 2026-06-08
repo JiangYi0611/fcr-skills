@@ -31,8 +31,10 @@ venv/
 output/*
 !output/.gitkeep
 
-# Docx files (templates not included — users provide their own)
+# Docx files (except project-generated templates)
 *.docx
+!中心意见书模版-有违规.docx
+!中心意见书模版-无违规.docx
 
 # Test files (not distributed)
 test/
