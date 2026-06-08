@@ -254,31 +254,43 @@
 </section>
 
 <section class="section reveal" id="pipeline">
-  <div class="section-label">Methodology</div>
-  <h2>四层规范涵摄法</h2>
-  <p class="subtitle">请求权基础分析法驱动的审查推理：规范定位 → 要件拆解 → 涵摄 → 结论</p>
-  <div class="pipeline">
+  <div class="section-label">Two-Phase Pipeline</div>
+  <h2>审查工作流（v2 两阶段确认）</h2>
+  <p class="subtitle">从"LLM 黑箱直接出公文"升级为"推理展示 → 人类逐条确认 → 生成公文"</p>
+
+  <div class="pipeline" style="margin-bottom:28px">
     <div class="pipe-node">
-      <div class="pipe-step">LAYER 1</div>
-      <div class="pipe-label">规范定位</div>
-      <div class="pipe-detail">逐条拆解待审文件<br>判断落入 A / B / C / D<br>排除非经济条款</div>
+      <div class="pipe-step">PHASE 1</div>
+      <div class="pipe-label">推理 + 确认</div>
+      <div class="pipe-detail">四层规范涵摄<br>Chat 展示完整推理<br>Ask 逐条弹按钮确认</div>
     </div>
     <div class="pipe-node">
-      <div class="pipe-step">LAYER 2</div>
-      <div class="pipe-label">要件拆解</div>
-      <div class="pipe-detail">速查表逐模式比对<br>全部命中 → 违规成立<br>部分命中 → 进入涵摄</div>
+      <div class="pipe-step">INTERACTION</div>
+      <div class="pipe-label">四按钮确认</div>
+      <div class="pipe-detail">批准 / 不认可违规<br>修正 / 驳回重分析<br>Chat 说理 · Ask 收集决策</div>
     </div>
     <div class="pipe-node">
-      <div class="pipe-step">LAYER 3</div>
-      <div class="pipe-label">涵摄</div>
-      <div class="pipe-detail">原文摘录 · 精确引用<br>法条比对 · 具体条款项<br>案例佐证 · 认定口径</div>
-    </div>
-    <div class="pipe-node">
-      <div class="pipe-step">LAYER 4</div>
-      <div class="pipe-label">结论</div>
-      <div class="pipe-detail">标准公文格式输出<br>法条引用 + 修改建议<br>输出红线自动约束</div>
+      <div class="pipe-step">PHASE 2</div>
+      <div class="pipe-label">公文生成</div>
+      <div class="pipe-detail">接收确认结果<br>按模板输出审查意见书<br>md2word.py → .docx</div>
     </div>
   </div>
+
+  <h3 style="margin-top:40px">Chat 和 Ask 分工</h3>
+  <table style="width:100%;border-collapse:collapse;font-size:14px;margin:16px 0">
+    <tr style="background:var(--accent-light)"><th style="padding:12px 16px;text-align:left;font-size:12px;letter-spacing:2px">渠道</th><th style="padding:12px 16px;text-align:left;font-size:12px;letter-spacing:2px">职责</th><th style="padding:12px 16px;text-align:left;font-size:12px;letter-spacing:2px">内容</th></tr>
+    <tr style="border-bottom:1px solid var(--border-light)"><td style="padding:14px 16px"><strong>Chat</strong></td><td style="padding:14px 16px">展示推理</td><td style="padding:14px 16px">原文、标准、判定、结论、为什么违规、建议——文字全在 Chat</td></tr>
+    <tr><td style="padding:14px 16px"><strong>Ask</strong></td><td style="padding:14px 16px">收集决策</td><td style="padding:14px 16px">只弹按钮——[批准] [不认可违规] [修正] [驳回重分析]，不在弹框堆字</td></tr>
+  </table>
+
+  <h3 style="margin-top:36px">四按钮语义</h3>
+  <table style="width:100%;border-collapse:collapse;font-size:14px;margin:16px 0">
+    <tr style="background:var(--accent-light)"><th style="padding:12px 16px;text-align:left;font-size:12px;letter-spacing:2px">按钮</th><th style="padding:12px 16px;text-align:left;font-size:12px;letter-spacing:2px">语义</th><th style="padding:12px 16px;text-align:left;font-size:12px;letter-spacing:2px">写入意见书？</th><th style="padding:12px 16px;text-align:left;font-size:12px;letter-spacing:2px">后续</th></tr>
+    <tr style="border-bottom:1px solid var(--border-light)"><td style="padding:14px 16px">✓ 批准</td><td style="padding:14px 16px">同意分析和建议</td><td style="padding:14px 16px">是</td><td style="padding:14px 16px">下一条</td></tr>
+    <tr style="border-bottom:1px solid var(--border-light)"><td style="padding:14px 16px">✗ 不认可违规</td><td style="padding:14px 16px">不认可此违规判定</td><td style="padding:14px 16px">否</td><td style="padding:14px 16px">追问原因</td></tr>
+    <tr style="border-bottom:1px solid var(--border-light)"><td style="padding:14px 16px">✏ 修正</td><td style="padding:14px 16px">结论或建议要改</td><td style="padding:14px 16px">是（改后）</td><td style="padding:14px 16px">追问改哪部分</td></tr>
+    <tr><td style="padding:14px 16px">↻ 驳回重分析</td><td style="padding:14px 16px">分析有误</td><td style="padding:14px 16px">待重分析</td><td style="padding:14px 16px">追问哪里错了 → LLM 重推理</td></tr>
+  </table>
 </section>
 
 <section class="section reveal" id="designs">
@@ -318,8 +330,8 @@
     <div class="card">
       <div class="card-icon">⚖️</div>
       <h3>fcr-review</h3>
-      <div class="card-desc">核心审查引擎。以审查判断框架驱动四层涵摄，每个风险点引用四部法规的具体条、款、项，边界情形输出辅助判断摘要交人工裁量。输出标准公文格式的纯文本审查意见书。</div>
-      <div class="card-tag">规范定位 → 要件拆解 → 涵摄 → 结论</div>
+      <div class="card-desc">核心审查引擎。两阶段确认流程——Phase 1 执行四层规范涵摄，Chat 展示完整推理，Ask 弹四按钮逐条收集人类决策；Phase 2 接收确认结果，按标准公文模板输出审查意见书。</div>
+      <div class="card-tag">推理 → Chat 展示 + Ask 确认 → 公文生成</div>
     </div>
     <div class="card">
       <div class="card-icon">🧠</div>
@@ -388,9 +400,9 @@
   <div class="output-flow">
     <div class="output-node"><div class="o-icon">📋</div><div class="o-title">待审政策文件</div><div class="o-desc">.md / .docx / .pdf</div></div>
     <span class="output-arrow">→</span>
-    <div class="output-node"><div class="o-icon">🔍</div><div class="o-title">fcr-review</div><div class="o-desc">四层规范涵摄<br>法条引用 + 修改建议</div></div>
+    <div class="output-node"><div class="o-icon">🔍</div><div class="o-title">Phase 1</div><div class="o-desc">四层涵摄<br>Chat 展示 + Ask 确认</div></div>
     <span class="output-arrow">→</span>
-    <div class="output-node"><div class="o-icon">📄</div><div class="o-title">审查意见书</div><div class="o-desc">纯文本 · 标准公文格式</div></div>
+    <div class="output-node"><div class="o-icon">📄</div><div class="o-title">Phase 2</div><div class="o-desc">生成审查意见书<br>法条引用 + 修改建议</div></div>
     <span class="output-arrow">→</span>
     <div class="output-node"><div class="o-icon">📨</div><div class="o-title">正式公文</div><div class="o-desc">.docx · 仿宋 · 黑体 · 带封面</div></div>
   </div>
