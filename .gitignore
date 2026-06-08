@@ -10,10 +10,8 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Claude Code——个人配置勿提交，但 skills 需追踪
+# Claude Code——skills 需追踪，settings 是个人配置不追踪
 .claude/*
-!.claude/settings.json
-!.claude/settings.local.json
 !.claude/skills/
 !.claude/skills/**
 
@@ -34,3 +32,10 @@ output/*
 !output/.gitkeep
 *.docx
 !中心意见书模版-*.docx
+
+# External reference materials (not part of the project)
+外部资料/
+
+# Case compilation (not to be distributed)
+20260527_公平竞争审查典型案例汇编*.md
+20260527_公平竞争审查典型案例汇编*.pdf
