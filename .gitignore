@@ -10,8 +10,12 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Claude Code — personal config, do not commit
-.claude/
+# Claude Code——个人配置勿提交，但 skills 需追踪
+.claude/*
+!.claude/settings.json
+!.claude/settings.local.json
+!.claude/skills/
+!.claude/skills/**
 
 # Installers and binaries
 *.msi
