@@ -1,6 +1,6 @@
 ---
 name: export-word
-description: 文书导出。将 fcr-review 生成的 Markdown 审查意见书转换为格式规范的 Word 文档（.docx），套用《中心意见书模版》。Keywords: 导出, Word, docx, 排版, 公文
+description: 文书导出。将 fcr-review 生成的 Markdown 审查意见书转换为格式规范的 Word 文档（.docx），套用《意见书模版》。Keywords: 导出, Word, docx, 排版, 公文
 ---
 
 # Skill: 文书导出 (export-word)

@@ -1,6 +1,6 @@
 # export-word
 
-文书导出 Skill。将 fcr-review 生成的 Markdown 审查意见书转换为格式规范的 Word 文档（.docx），套用《中心意见书模版》。
+文书导出 Skill。将 fcr-review 生成的 Markdown 审查意见书转换为格式规范的 Word 文档（.docx），套用《意见书模版》。
 
 ## 流程
 
