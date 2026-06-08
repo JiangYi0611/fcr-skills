@@ -30,8 +30,12 @@ venv/
 # Output files
 output/*
 !output/.gitkeep
+
+# Docx files (templates not included — users provide their own)
 *.docx
-!中心意见书模版-*.docx
+
+# Test files (not distributed)
+test/
 
 # External reference materials (not part of the project)
 外部资料/

@@ -62,8 +62,7 @@ Phase 2: LLM 按模板输出审查意见书.md → md2word.py → .docx
 | `fcr-skills/references/审查检查清单.md` | 要件索引，逐项扫描用（fcr-learn 可追加） |
 | `fcr-skills/references/法律依据汇编.md` | 四部法规交叉索引，查法条原文细节 |
 | `fcr-skills/references/laws/` | 四部法规原文全文 |
-| `中心意见书模版-有违反.docx` | Word 输出模版 |
-| `中心意见书模版-没有违反.docx` | Word 输出模版 |
+| Word 输出模版（`中心意见书模版-*.docx`） | 需用户自行准备，不随仓库分发 |
 
 ## 四部审查法规
 

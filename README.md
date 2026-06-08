@@ -20,7 +20,7 @@ pip install pymupdf python-docx
 ### 使用
 
 ```
-用 fcr-review 审查这份文件：test/测试_23条_琅琊区高质量发展政策.md
+审查这份文件：待审文件/政策草案.md
 ```
 
 审查完成后：
@@ -85,10 +85,9 @@ Phase 2: LLM 按模板输出审查意见书.md → md2word.py → .docx
 │   │   ├── fcr-learn/             # 自我迭代
 │   │   └── export-word/           # 文书导出
 │   └── tools/                     # 脚本工具（md2word / docx2md / pdf2md）
-├── test/                          # 测试用例
 ├── output/                        # 审查输出
-├── 项目介绍.html                  # 项目介绍页面
-└── 新Chat启动prompt.md            # 新 Chat 启动指令
+├── 待审文件/                      # 待审查政策文件
+└── 项目介绍.html                  # 项目介绍页面
 ```
 
 ## Skills 体系
@@ -107,7 +106,6 @@ Phase 2: LLM 按模板输出审查意见书.md → md2word.py → .docx
 | `审查检查清单.md` | 要件索引，逐项扫描用（fcr-learn 可追加） |
 | `法律依据汇编.md` | 四部法规交叉索引，查法条原文细节 |
 | `laws/` | 四部法规原文全文 |
-| `98 个案例汇编` | 2023 年以来公平竞争审查典型案例全文 |
 
 ## 四部法规依据
 
