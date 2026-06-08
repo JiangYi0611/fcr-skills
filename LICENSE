@@ -1,21 +1,32 @@
-MIT License
+公平竞争审查 Agent 许可协议
+Copyright (c) 2026 公平竞争审查 Agent 作者
 
-Copyright (c) 2026 公平竞争审查 Agent
+## 免费使用（无需付费）
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+以下用途免费，无需获得单独授权：
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. 个人学习、研究、测试
+2. 教育机构的非商业教学和学术研究
+3. 政府机关及事业单位内部使用
+4. 非营利组织、公益机构的非商业使用
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+## 商业使用（需付费授权）
+
+以下用途视为商业使用，须事先取得付费授权：
+
+1. 为第三方提供有偿审查服务
+2. 将本软件整体或部分集成到商业产品中销售
+3. 以 SaaS 形式向付费客户提供服务
+4. 其他直接或间接产生商业收入的使用方式
+
+商业授权咨询请联系作者。
+
+## 免责声明
+
+本软件按"原样"提供，不提供任何明示或暗示的保证。在任何情况下，作者均不对因使用本软件而产生的任何损害承担责任。
+
+## 其他
+
+- 允许自由分发、复制本软件，但必须保留本许可协议全文
+- 修改后重新分发须保留原始版权声明，并注明修改内容
+- 本许可协议的解释、变更和更新权归作者所有
