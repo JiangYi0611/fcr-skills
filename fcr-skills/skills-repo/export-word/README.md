@@ -21,8 +21,8 @@ python fcr-skills/tools/md2word.py <输入.md> <输出.docx> <模版.docx>
 ```
 
 模版已随仓库分发：
-- 存在违规 → `中心意见书模版-有违规.docx`
-- 无违规 → `中心意见书模版-无违规.docx`
+- 存在违规 → `意见书模版-有违规.docx`
+- 无违规 → `意见书模版-无违规.docx`
 
 ## Markdown 格式约定
 

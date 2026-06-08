@@ -24,8 +24,8 @@ description: 文书导出。将 fcr-review 生成的 Markdown 审查意见书转
 
 1. 确认待转换的 Markdown 文件路径（fcr-review 刚生成的审查意见书）
 2. 根据审查结论选择模版：
-   - 存在违规 → `中心意见书模版-有违规.docx`
-   - 无违规 → `中心意见书模版-无违规.docx`
+   - 存在违规 → `意见书模版-有违规.docx`
+   - 无违规 → `意见书模版-无违规.docx`
 3. 执行转换：
    ```bash
    python fcr-skills/tools/md2word.py <输入.md> <输出.docx> "<模版文件.docx>"
