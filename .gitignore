@@ -1,0 +1,32 @@
+# Dependencies
+__pycache__/
+*.pyc
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude Code — personal config, do not commit
+.claude/
+
+# Installers and binaries
+*.msi
+*.exe
+
+# Python virtual env
+venv/
+.venv/
+
+# Input files — user documents to review
+待审文件/*
+!待审文件/.gitkeep
+
+# Output files
+output/*
+!output/.gitkeep
+*.docx
+!中心意见书模版-*.docx

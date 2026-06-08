@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>公平竞争审查 Agent</title>
+<style>
+  :root {
+    --bg: #faf9f5; --surface: #ffffff;
+    --text: #141413; --text-secondary: #6b6b63; --text-tertiary: #9a9a8e;
+    --border: #e8e5db; --border-light: #f0ede5;
+    --accent: #d97706; --accent-light: #fef3c7; --accent-subtle: #fffbeb;
+    --accent-glow: rgba(217,119,6,0.15);
+    --green: #166534; --green-bg: #f0fdf4;
+    --radius: 10px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'PingFang SC','Microsoft YaHei',-apple-system,BlinkMacSystemFont,sans-serif;
+    background: var(--bg);
+    background-image: radial-gradient(circle at 20% 10%, rgba(217,119,6,0.03) 0%, transparent 50%),
+                      radial-gradient(circle at 80% 50%, rgba(217,119,6,0.02) 0%, transparent 40%);
+    color: var(--text); line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(30px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 var(--accent-glow); } 50% { box-shadow: 0 0 0 12px transparent; } }
+  @keyframes shimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  @keyframes dotMove {
+    0% { transform: translate(0,0) scale(1); opacity:0.3; }
+    50% { transform: translate(20px,-15px) scale(1.5); opacity:0.6; }
+    100% { transform: translate(0,0) scale(1); opacity:0.3; }
+  }
+
+  .reveal { animation: fadeUp 0.7s ease-out both; }
+  .reveal:nth-child(1) { animation-delay: 0.1s; }
+  .reveal:nth-child(2) { animation-delay: 0.2s; }
+  .reveal:nth-child(3) { animation-delay: 0.3s; }
+  .reveal:nth-child(4) { animation-delay: 0.4s; }
+
+  /* ── Nav ── */
+  .nav {
+    position:sticky;top:0;z-index:1000;
+    background:rgba(250,249,245,0.8); backdrop-filter:blur(20px) saturate(180%);
+    border-bottom:1px solid var(--border); padding:0 32px;
+  }
+  .nav-inner { max-width:1060px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:56px; }
+  .nav-logo { font-weight:700;font-size:16px;letter-spacing:-0.3px;display:flex;align-items:center;gap:8px; }
+  .nav-logo .dot { width:8px;height:8px;background:var(--accent);border-radius:50%;animation:pulse 2.5s infinite; }
+  .nav-links { display:flex;gap:28px;list-style:none; }
+  .nav-links a {
+    font-size:13px;font-weight:500;color:var(--text-secondary);text-decoration:none;
+    padding:4px 0;border-bottom:2px solid transparent;transition:all 0.2s;
+  }
+  .nav-links a:hover { color:var(--text);border-bottom-color:var(--accent); }
+
+  /* ── Hero ── */
+  .hero {
+    max-width:1060px;margin:0 auto;padding:120px 32px 100px;text-align:center;position:relative;overflow:hidden;
+  }
+  .hero::before {
+    content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+    background:radial-gradient(ellipse at 50% 30%,rgba(217,119,6,0.06) 0%,transparent 60%);
+    animation:float 8s ease-in-out infinite;
+  }
+  .hero-badge {
+    display:inline-block;background:linear-gradient(135deg,var(--accent-light),#fff7ed);
+    color:var(--accent);font-size:11px;font-weight:700;letter-spacing:3px;
+    padding:6px 16px;border-radius:24px;margin-bottom:32px;
+    border:1px solid rgba(217,119,6,0.15);position:relative;z-index:1;
+  }
+  .hero h1 { font-size:56px;font-weight:800;letter-spacing:-1px;line-height:1.1;margin-bottom:24px;position:relative;z-index:1; }
+  .hero h1 .hl {
+    background:linear-gradient(135deg,#d97706,#f59e0b,#d97706);background-size:200% auto;
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    animation:shimmer 3s linear infinite;
+  }
+  .hero p { font-size:18px;color:var(--text-secondary);max-width:640px;margin:0 auto 44px;line-height:1.9;position:relative;z-index:1; }
+  .hero-actions { display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative;z-index:1; }
+  .btn {
+    display:inline-flex;align-items:center;gap:8px;padding:12px 28px;border-radius:8px;
+    font-size:14px;font-weight:600;text-decoration:none;transition:all 0.25s;cursor:pointer;
+  }
+  .btn-primary {
+    background:linear-gradient(135deg,#1a1a1a,#2d2d28);color:#fff;border:none;
+    box-shadow:0 4px 20px rgba(0,0,0,0.12);
+  }
+  .btn-primary:hover { transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,0,0,0.18); }
+  .btn-secondary { background:var(--surface);color:var(--text);border:1px solid var(--border); }
+  .btn-secondary:hover { border-color:#c5c0b0;transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,0.04); }
+
+  /* ── Section ── */
+  .section { max-width:1060px;margin:0 auto;padding:0 32px 100px; }
+  .section-label {
+    font-size:10px;font-weight:700;letter-spacing:4px;color:var(--accent);
+    text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:10px;
+  }
+  .section-label::after { content:'';flex:1;height:1px;background:linear-gradient(to right,var(--accent-light),transparent); }
+  .section h2 { font-size:32px;font-weight:800;letter-spacing:-0.5px;margin-bottom:14px; }
+  .section .subtitle { font-size:16px;color:var(--text-secondary);margin-bottom:48px; }
+
+  /* ── Pipeline ── */
+  .pipeline {
+    display:flex;align-items:stretch;justify-content:center;gap:0;
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    overflow:hidden;box-shadow:0 2px 24px rgba(0,0,0,0.03);
+  }
+  .pipe-node {
+    flex:1;text-align:center;padding:36px 20px 28px;position:relative;
+    transition:all 0.3s;cursor:default;
+  }
+  .pipe-node + .pipe-node { border-left:1px solid var(--border-light); }
+  .pipe-node:hover { background:linear-gradient(180deg,var(--accent-subtle),transparent);transform:translateY(-4px); }
+  .pipe-step { font-size:10px;font-weight:700;letter-spacing:3px;color:var(--accent);margin-bottom:10px; }
+  .pipe-label { font-size:16px;font-weight:700;color:var(--text);margin-bottom:8px; }
+  .pipe-detail { font-size:12px;color:var(--text-secondary);line-height:1.7; }
+  @media(max-width:750px) { .pipeline{flex-direction:column;}.pipe-node+.pipe-node{border-left:none;border-top:1px solid var(--border-light);} }
+
+  /* ── Cards ── */
+  .cards { display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:20px; }
+  .card {
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:32px;transition:all 0.3s;position:relative;overflow:hidden;
+  }
+  .card::before { content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),#f59e0b);transform:scaleX(0);transition:transform 0.3s; }
+  .card:hover { transform:translateY(-6px);box-shadow:0 12px 40px rgba(0,0,0,0.06);border-color:#d5d0c0; }
+  .card:hover::before { transform:scaleX(1); }
+  .card-icon { width:44px;height:44px;background:linear-gradient(135deg,var(--accent-subtle),#fff7ed);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:20px; }
+  .card h3 { font-size:18px;font-weight:700;margin-bottom:10px;letter-spacing:-0.2px; }
+  .card .card-desc { font-size:13px;color:var(--text-secondary);line-height:1.8;margin-bottom:14px; }
+  .card .card-tag { font-size:11px;color:var(--accent);font-weight:600;display:inline-flex;align-items:center;gap:4px; }
+  .card .card-tag::before { content:'';width:4px;height:4px;background:var(--accent);border-radius:50%; }
+
+  /* ── Designs ── */
+  .design-list { display:flex;flex-direction:column;gap:16px; }
+  .design-item {
+    display:flex;gap:22px;align-items:flex-start;
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:28px 30px;transition:all 0.3s;
+  }
+  .design-item:hover { border-color:#d5d0c0;box-shadow:0 6px 28px rgba(0,0,0,0.04);transform:translateX(4px); }
+  .design-num {
+    flex-shrink:0;width:44px;height:44px;
+    background:linear-gradient(135deg,#d97706,#f59e0b);border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;font-weight:800;color:#fff;box-shadow:0 4px 14px rgba(217,119,6,0.25);
+  }
+  .design-body h4 { font-size:16px;font-weight:700;margin-bottom:6px; }
+  .design-body p { font-size:14px;color:var(--text-secondary);line-height:1.8; }
+
+  /* ── Standards ── */
+  .standards { display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden; }
+  .std-item {
+    background:var(--surface);padding:36px 20px;text-align:center;transition:all 0.3s;cursor:default;
+  }
+  .std-item + .std-item { border-left:1px solid var(--border-light); }
+  .std-item:hover { background:linear-gradient(180deg,var(--accent-subtle),var(--surface));transform:scale(1.03);box-shadow:0 8px 30px rgba(0,0,0,0.05);z-index:1;position:relative; }
+  .std-letter { font-size:44px;font-weight:900;color:var(--accent);margin-bottom:8px;letter-spacing:-2px;line-height:1; }
+  .std-name { font-size:15px;font-weight:700;margin-bottom:10px;color:var(--text); }
+  .std-desc { font-size:12px;color:var(--text-secondary);line-height:1.8; }
+  @media(max-width:768px){.standards{grid-template-columns:repeat(2,1fr);}.std-item:nth-child(3){border-left:none;}}
+
+  /* ── KB Grid ── */
+  .kb-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px; }
+  .kb-item {
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:22px 24px;display:flex;gap:16px;align-items:flex-start;transition:all 0.25s;
+  }
+  .kb-item:hover { box-shadow:0 6px 24px rgba(0,0,0,0.04);border-color:#d5d0c0;transform:translateY(-2px); }
+  .kb-icon { font-size:24px;flex-shrink:0; }
+  .kb-name { font-size:15px;font-weight:700;margin-bottom:4px; }
+  .kb-desc { font-size:12px;color:var(--text-secondary);line-height:1.6; }
+
+  /* ── Output Flow ── */
+  .output-flow { display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:center; }
+  .output-node {
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:28px 32px;text-align:center;min-width:170px;transition:all 0.3s;
+  }
+  .output-node:hover { transform:translateY(-4px);box-shadow:0 8px 28px rgba(0,0,0,0.05); }
+  .output-node .o-icon { font-size:28px;margin-bottom:10px; }
+  .output-node .o-title { font-size:15px;font-weight:700;margin-bottom:4px; }
+  .output-node .o-desc { font-size:11px;color:var(--text-secondary); }
+  .output-arrow { font-size:22px;color:var(--text-tertiary);font-weight:300; }
+
+  /* ── Notice ── */
+  .notice {
+    background:linear-gradient(135deg,#fffbeb,#fefce8);border:1px solid var(--accent-light);
+    border-radius:var(--radius);padding:16px 24px;font-size:14px;color:#92400e;
+    margin-bottom:48px;display:flex;align-items:center;gap:12px;
+    box-shadow:0 2px 12px rgba(217,119,6,0.06);
+  }
+
+  /* ── Paper ── */
+  .paper-card {
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:32px;display:flex;gap:24px;align-items:flex-start;transition:all 0.3s;
+  }
+  .paper-card:hover { box-shadow:0 8px 32px rgba(0,0,0,0.04); }
+  .paper-icon { font-size:40px;flex-shrink:0; }
+  .paper-body h4 { font-size:17px;font-weight:700;margin-bottom:8px; }
+  .paper-body .paper-title { font-size:14px;color:var(--text-secondary);margin-bottom:10px;line-height:1.8; }
+  .paper-body .paper-meta { font-size:12px;color:var(--text-tertiary);display:flex;align-items:center;gap:6px; }
+  .paper-body .paper-meta::before { content:'';display:inline-block;width:6px;height:6px;background:var(--green);border-radius:50%; }
+
+  /* ── Footer ── */
+  .footer {
+    border-top:1px solid var(--border);text-align:center;padding:48px 32px;
+    max-width:1060px;margin:0 auto;
+  }
+  .footer p { font-size:12px;color:var(--text-tertiary);line-height:2; }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width:6px; }
+  ::-webkit-scrollbar-track { background:var(--bg); }
+  ::-webkit-scrollbar-thumb { background:#d5d0c0;border-radius:3px; }
+  ::-webkit-scrollbar-thumb:hover { background:#b5b0a0; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-logo"><span class="dot"></span>公平竞争审查 Agent</div>
+    <ul class="nav-links">
+      <li><a href="#pipeline">审查流程</a></li>
+      <li><a href="#designs">关键设计</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#standards">审查标准</a></li>
+      <li><a href="#kb">知识库</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-badge">FAIR COMPETITION REVIEW AI</div>
+  <h1>公平竞争审查 <span class="hl">Agent</span></h1>
+  <p>为政府机关提供公平竞争审查第三方评估的 AI 智能代理。以"框架约束下的 LLM 涵摄"为核心，融合四部法规与近百件通报案例的认定口径，通过四层规范涵摄法完成审查推理，出具标准公文格式的审查意见书。</p>
+  <div class="hero-actions">
+    <a href="#pipeline" class="btn btn-primary">了解架构</a>
+    <a href="#designs" class="btn btn-secondary">关键设计</a>
+  </div>
+</section>
+
+<section class="section reveal" id="pipeline">
+  <div class="section-label">Methodology</div>
+  <h2>四层规范涵摄法</h2>
+  <p class="subtitle">请求权基础分析法驱动的审查推理：规范定位 → 要件拆解 → 涵摄 → 结论</p>
+  <div class="pipeline">
+    <div class="pipe-node">
+      <div class="pipe-step">LAYER 1</div>
+      <div class="pipe-label">规范定位</div>
+      <div class="pipe-detail">逐条拆解待审文件<br>判断落入 A / B / C / D<br>排除非经济条款</div>
+    </div>
+    <div class="pipe-node">
+      <div class="pipe-step">LAYER 2</div>
+      <div class="pipe-label">要件拆解</div>
+      <div class="pipe-detail">速查表逐模式比对<br>全部命中 → 违规成立<br>部分命中 → 进入涵摄</div>
+    </div>
+    <div class="pipe-node">
+      <div class="pipe-step">LAYER 3</div>
+      <div class="pipe-label">涵摄</div>
+      <div class="pipe-detail">原文摘录 · 精确引用<br>法条比对 · 具体条款项<br>案例佐证 · 认定口径</div>
+    </div>
+    <div class="pipe-node">
+      <div class="pipe-step">LAYER 4</div>
+      <div class="pipe-label">结论</div>
+      <div class="pipe-detail">标准公文格式输出<br>法条引用 + 修改建议<br>输出红线自动约束</div>
+    </div>
+  </div>
+</section>
+
+<section class="section reveal" id="designs">
+  <div class="section-label">Key Designs</div>
+  <h2>三个关键设计</h2>
+  <p class="subtitle">知识来源 → 知识生长 → 推理约束，闭环递进</p>
+  <div class="design-list">
+    <div class="design-item">
+      <div class="design-num">1</div>
+      <div class="design-body">
+        <h4>知识驱动而非规则驱动</h4>
+        <p>审查判断框架以真实案例认定口径为核心，速查表来源于近百件执法案例的归纳。其价值不在于"穷举"，而在于为涵摄提供模式参照。新话术出现时，LLM 通过语义理解完成实质判断，而非因关键词库未命中而放行。</p>
+      </div>
+    </div>
+    <div class="design-item">
+      <div class="design-num">2</div>
+      <div class="design-body">
+        <h4>审查知识自我迭代</h4>
+        <p>发现框架未收录的新型变体表述时，系统正常完成涵摄后标记为候选追加项。经人工确认归属类别且与现有检测项无实质重复后，追加至框架对应分类。框架随审查实践持续生长，每一次审查都是一次潜在的知识更新。</p>
+      </div>
+    </div>
+    <div class="design-item">
+      <div class="design-num">3</div>
+      <div class="design-body">
+        <h4>Prompt 工程抑制"表演式推理"</h4>
+        <p>将法律涵摄的规范性要求固化为不可跳过的 Prompt 行为指令：强制原文引用（阻断跳过文本臆断）、强制法条要件对应（阻断以政策意图替代法律论证）、边界情形输出辅助判断摘要交人工裁量（阻断草率判定）。约束越具体，输出一致性和可解释性越高。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section reveal" id="skills">
+  <div class="section-label">Skills</div>
+  <h2>Skill 体系</h2>
+  <p class="subtitle">三个专用 Skill，覆盖审查、迭代、输出全流程</p>
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon">⚖️</div>
+      <h3>fcr-review</h3>
+      <div class="card-desc">核心审查引擎。以审查判断框架驱动四层涵摄，每个风险点引用四部法规的具体条、款、项，边界情形输出辅助判断摘要交人工裁量。输出标准公文格式的纯文本审查意见书。</div>
+      <div class="card-tag">规范定位 → 要件拆解 → 涵摄 → 结论</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🧠</div>
+      <h3>fcr-learn</h3>
+      <div class="card-desc">知识库自我迭代。审查中发现框架未收录的新型隐蔽违规表述时，经人工确认归属分类且无实质重复后追加至框架。知识库随审查实践持续生长。</div>
+      <div class="card-tag">校验 → 去重 → 追加至框架</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📄</div>
+      <h3>export-word</h3>
+      <div class="card-desc">文书导出。将审查意见书套用公文模版，生成格式规范的正式 Word 文件。保留封面、仿宋正文、黑体标题，符合政府公文排版规范。</div>
+      <div class="card-tag">Markdown → 公文模版 → .docx</div>
+    </div>
+  </div>
+</section>
+
+<section class="section reveal" id="standards">
+  <div class="section-label">Review Standards</div>
+  <h2>四大审查标准</h2>
+  <p class="subtitle">《公平竞争审查条例》第二章确立，实施办法细化为 66 项具体标准</p>
+  <div class="standards">
+    <div class="std-item">
+      <div class="std-letter">A</div>
+      <div class="std-name">市场准入和退出</div>
+      <div class="std-desc">不得限制企业自主迁移<br>不得限定指定特定经营者<br>不得设置不合理准入条件</div>
+    </div>
+    <div class="std-item">
+      <div class="std-letter">B</div>
+      <div class="std-name">商品要素自由流动</div>
+      <div class="std-desc">不得排斥外地招投标<br>不得歧视性补贴<br>不得强制设立分支机构</div>
+    </div>
+    <div class="std-item">
+      <div class="std-letter">C</div>
+      <div class="std-name">影响生产经营成本</div>
+      <div class="std-desc">不得财政支出与税收挂钩<br>不得违法给予特定优惠<br>不得选择性差异化补贴</div>
+    </div>
+    <div class="std-item">
+      <div class="std-letter">D</div>
+      <div class="std-name">影响生产经营行为</div>
+      <div class="std-desc">不得违法干预市场定价<br>不得强制经营者垄断<br>不得超越权限定价</div>
+    </div>
+  </div>
+</section>
+
+<section class="section reveal" id="kb">
+  <div class="section-label">Knowledge Base</div>
+  <h2>知识库</h2>
+  <p class="subtitle">法律原文 + 案例认定口径 + 要件索引，三层知识体系支撑涵摄</p>
+  <div class="kb-grid">
+    <div class="kb-item"><div class="kb-icon">📋</div><div><div class="kb-name">审查判断框架</div><div class="kb-desc">主要参照。法律原文 + 案例认定口径 + 典型违规表述速查</div></div></div>
+    <div class="kb-item"><div class="kb-icon">✅</div><div><div class="kb-name">审查检查清单</div><div class="kb-desc">要件索引，逐项违规构成要件，fcr-learn 可追加迭代</div></div></div>
+    <div class="kb-item"><div class="kb-icon">📚</div><div><div class="kb-name">法律依据汇编</div><div class="kb-desc">四部法规按 A/B/C/D 交叉索引，定位完整法条链</div></div></div>
+    <div class="kb-item"><div class="kb-icon">📜</div><div><div class="kb-name">四部法规原文</div><div class="kb-desc">反垄断法 · 审查条例 · 实施细则 · 实施办法全文</div></div></div>
+    <div class="kb-item"><div class="kb-icon">📁</div><div><div class="kb-name">98 个通报案例</div><div class="kb-desc">市场监管总局 + 省级通报，边界情形深度查阅</div></div></div>
+    <div class="kb-item"><div class="kb-icon">📝</div><div><div class="kb-name">公文输出模版</div><div class="kb-desc">有违反 / 没有违反两套 Word 模版，保留封面页</div></div></div>
+  </div>
+</section>
+
+<section class="section reveal">
+  <div class="section-label">Output</div>
+  <h2>输出流程</h2>
+  <p class="subtitle">待审文件 → 四层涵摄 → 审查意见书 → 正式公文</p>
+  <div class="notice">
+    <span style="font-size:18px">⚠</span> 输出红线：正文只引法条、不出现案例编号或框架编码。案例和框架是涵摄工具，不是给上级看的内容。确认无违规时直接输出无违规结论，不得强行凑数。
+  </div>
+  <div class="output-flow">
+    <div class="output-node"><div class="o-icon">📋</div><div class="o-title">待审政策文件</div><div class="o-desc">.md / .docx / .pdf</div></div>
+    <span class="output-arrow">→</span>
+    <div class="output-node"><div class="o-icon">🔍</div><div class="o-title">fcr-review</div><div class="o-desc">四层规范涵摄<br>法条引用 + 修改建议</div></div>
+    <span class="output-arrow">→</span>
+    <div class="output-node"><div class="o-icon">📄</div><div class="o-title">审查意见书</div><div class="o-desc">纯文本 · 标准公文格式</div></div>
+    <span class="output-arrow">→</span>
+    <div class="output-node"><div class="o-icon">📨</div><div class="o-title">正式公文</div><div class="o-desc">.docx · 仿宋 · 黑体 · 带封面</div></div>
+  </div>
+</section>
+
+<section class="section reveal">
+  <div class="section-label">Publication</div>
+  <h2>学术论文</h2>
+  <p class="subtitle">基于本项目的理论抽象与方法论阐述</p>
+  <div class="paper-card">
+    <div class="paper-icon">📖</div>
+    <div class="paper-body">
+      <h4>从规则匹配到方法论驱动：构建基于四层规范涵摄的 AI 公平竞争审查辅助机制</h4>
+      <div class="paper-title">在梳理法律 AI 从规则驱动到 LLM 涵摄的技术演进基础上，分析现有三条技术路径的不足，提出"框架约束下的 LLM 涵摄"中间路线。以审查判断框架为方法论骨架，以 LLM 为语义引擎，通过四层流程完成审查推理。配套原型系统已落地，通过测试案例验证。</div>
+      <div class="paper-meta">投稿：市场监管总局 × 法治日报社 "人工智能与市场监管" 主题征文（2026）</div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <p>公平竞争审查 Agent · 第三方评估智能代理</p>
+  <p>四部法规：《中华人民共和国反垄断法》《公平竞争审查条例》《公平竞争审查制度实施细则》《公平竞争审查条例实施办法》</p>
+</footer>
+
+<script>
+  // Intersection Observer for scroll-triggered animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.section').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(30px)';
+    el.style.transition = 'all 0.7s ease-out';
+    observer.observe(el);
+  });
+
+  // Nav background on scroll
+  window.addEventListener('scroll', () => {
+    const nav = document.querySelector('.nav');
+    if (window.scrollY > 50) {
+      nav.style.boxShadow = '0 1px 20px rgba(0,0,0,0.04)';
+    } else {
+      nav.style.boxShadow = 'none';
+    }
+  });
+</script>
+
+</body>
+</html>

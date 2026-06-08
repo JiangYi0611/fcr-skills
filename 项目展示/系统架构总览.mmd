@@ -1,0 +1,93 @@
+%% 公平竞争审查 Agent —— 系统架构总览
+%% 深蓝(#1a365d)主色调，白底，适合黑白印刷
+
+flowchart TB
+    subgraph INPUT["📋 输入"]
+        FILE["待审政策文件<br/>.md / .docx / .pdf"]
+    end
+
+    subgraph L1["第一层：规范定位"]
+        direction LR
+        L1A["逐条拆解"]
+        L1B["判断 A/B/C/D 标准"]
+        L1C["排除非经济条款<br/>（人事/党建/纪律）"]
+        L1A --> L1B --> L1C
+    end
+
+    subgraph L2["第二层：要件拆解"]
+        direction LR
+        L2A["速查表逐模式比对"]
+        L2B{"匹配结果"}
+        L2C["全部命中 → 违规成立"]
+        L2D["部分命中 → 疑似"]
+        L2E["不命中 → 通过"]
+        L2A --> L2B
+        L2B --> L2C
+        L2B --> L2D
+        L2B --> L2E
+    end
+
+    subgraph L3["第三层：涵摄"]
+        direction LR
+        L3A["① 原文摘录<br/>精确引用，禁止概括"]
+        L3B["② 法条比对<br/>具体条、款、项"]
+        L3C["③ 案例佐证<br/>认定口径参照"]
+        L3A --> L3B --> L3C
+    end
+
+    subgraph L4["第四层：结论"]
+        direction LR
+        L4A["违规条款独立成段"]
+        L4B["法条引用 + 修改建议"]
+        L4C["无违规 → 明确陈述"]
+        L4A --> L4B --> L4C
+    end
+
+    subgraph OUTPUT["📨 输出"]
+        DOC["正式公文 .docx<br/>仿宋 · 黑体 · 带封面"]
+    end
+
+    subgraph KB["📚 知识库"]
+        direction TB
+        KB1["四部法规原文<br/>反垄断法 · 条例 · 细则 · 办法"]
+        KB2["98 个通报案例<br/>案例认定口径提取"]
+        KB3["审查判断框架<br/>法律原文链 + 案例口径 + 速查表"]
+        KB1 --> KB3
+        KB2 --> KB3
+    end
+
+    subgraph ITER["🔄 自我迭代"]
+        direction LR
+        ITER1["发现新话术<br/>速查表未命中"]
+        ITER2["涵摄判定违规实质"]
+        ITER3["标记候选追加项"]
+        ITER4["人工确认 → 回写框架"]
+        ITER1 --> ITER2 --> ITER3 --> ITER4
+    end
+
+    subgraph DESIGNS["⚙️ 三个关键设计"]
+        direction LR
+        D1["设计一<br/>知识驱动<br/>非规则匹配"]
+        D2["设计二<br/>自我迭代<br/>持续生长"]
+        D3["设计三<br/>Prompt 约束<br/>抑制表演式推理"]
+        D1 --- D2 --- D3
+    end
+
+    %% 主流程
+    FILE --> L1
+    L1 --> L2
+    L2 --> L3
+    L3 --> L4
+    L4 --> DOC
+
+    %% 知识库支撑
+    KB3 -.->|"速查表 + 法条原文"| L2
+    KB3 -.->|"案例认定口径"| L3
+
+    %% 迭代闭环
+    L3 -.->|"捕获新话术"| ITER
+    ITER -.->|"追加新要件"| KB3
+
+    %% 设计层
+    DESIGNS -.->|"方法论骨架"| L2
+    DESIGNS -.->|"语义肌肉"| L3
